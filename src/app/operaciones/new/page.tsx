@@ -185,28 +185,42 @@ export default function NuevaOperacionPage() {
     }
 
     return (
-        <div className="max-w-3xl mx-auto space-y-6">
-            <div className="flex items-center justify-between">
-                <h1 className="text-3xl font-bold tracking-tight">Nueva Operación</h1>
+        <div className="max-w-4xl mx-auto space-y-6 p-4 md:p-6 pb-24">
+            <div className="flex items-center justify-between bg-white dark:bg-slate-900 p-6 rounded-[2rem] border border-slate-100 dark:border-slate-800 shadow-xl">
+                <div>
+                    <h1 className="text-xl font-black tracking-tight text-primary dark:text-slate-100 flex items-center gap-2">
+                        <Plus className="w-5 h-5 text-accent-blue" />
+                        Nueva Operación
+                    </h1>
+                    <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-1">
+                        Registra una nueva venta o alquiler en el sistema
+                    </p>
+                </div>
             </div>
 
             <form onSubmit={handleSubmit} className="space-y-6">
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Datos de la Propiedad</CardTitle>
-                        <CardDescription>Selecciona una propiedad existente o crea una nueva.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                        <div className="flex gap-4 items-end">
+
+                {/* Property Data Section */}
+                <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-6 border border-slate-100 dark:border-slate-800 shadow-xl space-y-6">
+                    <div>
+                        <h2 className="text-sm font-black text-primary dark:text-slate-100 flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-accent-blue"></span>
+                            Datos de la Propiedad
+                        </h2>
+                        <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-1">Selecciona una propiedad existente o crea una nueva.</p>
+                    </div>
+
+                    <div className="grid gap-6">
+                        <div className="flex flex-col md:flex-row gap-4 items-end">
                             <div className="flex-1 space-y-2">
-                                <Label>Propiedad Vinculada</Label>
+                                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Propiedad Vinculada</Label>
                                 <Select value={selectedPropertyId} onValueChange={handleSelectProperty}>
-                                    <SelectTrigger>
+                                    <SelectTrigger className="h-14 bg-slate-50 dark:bg-slate-800/50 border-none rounded-2xl focus:ring-2 focus:ring-primary/20 text-sm font-bold shadow-none">
                                         <SelectValue placeholder="Seleccionar propiedad..." />
                                     </SelectTrigger>
-                                    <SelectContent>
+                                    <SelectContent className="rounded-2xl border-slate-100 shadow-xl">
                                         {properties.map(p => (
-                                            <SelectItem key={p.id} value={p.id.toString()}>
+                                            <SelectItem key={p.id} value={p.id.toString()} className="font-medium">
                                                 {p.title} - {p.address}
                                             </SelectItem>
                                         ))}
@@ -216,89 +230,91 @@ export default function NuevaOperacionPage() {
 
                             <Dialog open={isPropDialogOpen} onOpenChange={setIsPropDialogOpen}>
                                 <DialogTrigger asChild>
-                                    <Button type="button" variant="secondary" className="mb-0.5">
-                                        <Plus className="w-4 h-4 mr-2" /> Nueva Propiedad
+                                    <Button type="button" variant="ghost" className="h-14 bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-600 dark:text-slate-300 rounded-2xl font-bold px-6 border border-slate-200 dark:border-slate-700">
+                                        <Plus className="w-5 h-5 mr-2" /> Nueva
                                     </Button>
                                 </DialogTrigger>
-                                <DialogContent className="sm:max-w-[500px]">
+                                <DialogContent className="sm:max-w-[500px] bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800 rounded-[2rem] p-6 shadow-2xl shadow-primary/30">
                                     <DialogHeader>
-                                        <DialogTitle>Registrar Nueva Propiedad</DialogTitle>
-                                        <DialogDescription>
+                                        <DialogTitle className="font-black text-xl text-primary dark:text-slate-100">Registrar Nueva Propiedad</DialogTitle>
+                                        <DialogDescription className="font-bold text-[10px] uppercase tracking-widest text-slate-400">
                                             Ingresa la URL para autocompletar la foto.
                                         </DialogDescription>
                                     </DialogHeader>
-                                    <div className="grid gap-4 py-4">
+                                    <div className="grid gap-6 py-4 max-h-[60vh] overflow-y-auto pr-2 no-scrollbar">
                                         {/* URL Scraper Section */}
-                                        <div className="grid gap-2">
-                                            <Label>URL del Portal</Label>
-                                            <div className="flex gap-2">
+                                        <div className="grid gap-2 relative">
+                                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">URL del Portal</Label>
+                                            <div className="flex gap-2 relative">
                                                 <Input
                                                     value={newProp.url}
                                                     onChange={e => setNewProp({ ...newProp, url: e.target.value })}
                                                     placeholder="https://idealista.com/..."
                                                     onBlur={scrapeImage}
+                                                    className="h-14 bg-slate-50 dark:bg-slate-800/50 border-none rounded-2xl focus-visible:ring-2 focus-visible:ring-primary/20 text-sm font-bold w-full pr-14"
                                                 />
-                                                <Button type="button" size="icon" variant="outline" onClick={scrapeImage} disabled={isScraping}>
-                                                    {isScraping ? <Loader2 className="w-4 h-4 animate-spin" /> : <RefreshCw className="w-4 h-4" />}
+                                                <Button type="button" size="icon" variant="ghost" onClick={scrapeImage} disabled={isScraping} className="absolute right-2 top-2 h-10 w-10 rounded-xl hover:bg-primary/10 hover:text-primary">
+                                                    {isScraping ? <Loader2 className="w-5 h-5 animate-spin" /> : <RefreshCw className="w-5 h-5" />}
                                                 </Button>
                                             </div>
                                         </div>
 
                                         {/* Preview Image & Manual URL Override */}
-                                        <div className="space-y-2">
+                                        <div className="space-y-3">
                                             {newProp.image_url && (
-                                                <div className="relative h-32 w-full rounded-md overflow-hidden bg-gray-100 border">
+                                                <div className="relative h-32 w-full rounded-2xl overflow-hidden bg-slate-100 dark:bg-slate-800 border-2 border-transparent hover:border-primary/20 transition-colors">
                                                     <img src={newProp.image_url} alt="Preview" className="w-full h-full object-cover" />
                                                 </div>
                                             )}
                                             <div className="grid gap-2">
-                                                <Label>URL de la Foto</Label>
+                                                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">URL de la Foto</Label>
                                                 <Input
                                                     value={newProp.image_url}
                                                     onChange={e => setNewProp({ ...newProp, image_url: e.target.value })}
                                                     placeholder="https://example.com/image.jpg"
-                                                    className="text-xs"
+                                                    className="h-12 bg-slate-50 dark:bg-slate-800/50 border-none rounded-2xl focus-visible:ring-2 focus-visible:ring-primary/20 text-xs font-medium"
                                                 />
                                             </div>
                                         </div>
 
                                         <div className="grid gap-2">
-                                            <Label>Título</Label>
-                                            <Input value={newProp.title} onChange={e => setNewProp({ ...newProp, title: e.target.value })} placeholder="Ej: Atico Centro" />
+                                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Título</Label>
+                                            <Input className="h-14 bg-slate-50 dark:bg-slate-800/50 border-none rounded-2xl focus-visible:ring-2 focus-visible:ring-primary/20 text-sm font-bold" value={newProp.title} onChange={e => setNewProp({ ...newProp, title: e.target.value })} placeholder="Ej: Atico Centro" />
                                         </div>
                                         <div className="grid gap-2">
-                                            <Label>Dirección</Label>
-                                            <Input value={newProp.address} onChange={e => setNewProp({ ...newProp, address: e.target.value })} />
+                                            <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Dirección</Label>
+                                            <Input className="h-14 bg-slate-50 dark:bg-slate-800/50 border-none rounded-2xl focus-visible:ring-2 focus-visible:ring-primary/20 text-sm font-bold" value={newProp.address} onChange={e => setNewProp({ ...newProp, address: e.target.value })} placeholder="Calle Principal 123" />
                                         </div>
                                         <div className="grid grid-cols-2 gap-4">
                                             <div className="grid gap-2">
-                                                <Label>Precio (€)</Label>
-                                                <Input type="number" value={newProp.price} onChange={e => setNewProp({ ...newProp, price: e.target.value })} />
+                                                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Precio (€)</Label>
+                                                <Input className="h-14 bg-slate-50 dark:bg-slate-800/50 border-none rounded-2xl focus-visible:ring-2 focus-visible:ring-primary/20 text-lg font-black text-primary dark:text-slate-100" type="number" value={newProp.price} onChange={e => setNewProp({ ...newProp, price: e.target.value })} />
                                             </div>
                                             <div className="grid gap-2">
-                                                <Label>Habitaciones</Label>
-                                                <Input type="number" value={newProp.bedrooms} onChange={e => setNewProp({ ...newProp, bedrooms: e.target.value })} />
+                                                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Habitaciones</Label>
+                                                <Input className="h-14 bg-slate-50 dark:bg-slate-800/50 border-none rounded-2xl focus-visible:ring-2 focus-visible:ring-primary/20 text-sm font-bold" type="number" value={newProp.bedrooms} onChange={e => setNewProp({ ...newProp, bedrooms: e.target.value })} />
                                             </div>
                                             <div className="grid gap-2">
-                                                <Label>Baños</Label>
-                                                <Input type="number" value={newProp.bathrooms} onChange={e => setNewProp({ ...newProp, bathrooms: e.target.value })} />
+                                                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Baños</Label>
+                                                <Input className="h-14 bg-slate-50 dark:bg-slate-800/50 border-none rounded-2xl focus-visible:ring-2 focus-visible:ring-primary/20 text-sm font-bold" type="number" value={newProp.bathrooms} onChange={e => setNewProp({ ...newProp, bathrooms: e.target.value })} />
                                             </div>
                                             <div className="grid gap-2">
-                                                <Label>Plazas de Garaje</Label>
-                                                <Input type="number" value={newProp.parking} onChange={e => setNewProp({ ...newProp, parking: e.target.value })} />
+                                                <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Garaje</Label>
+                                                <Input className="h-14 bg-slate-50 dark:bg-slate-800/50 border-none rounded-2xl focus-visible:ring-2 focus-visible:ring-primary/20 text-sm font-bold" type="number" value={newProp.parking} onChange={e => setNewProp({ ...newProp, parking: e.target.value })} />
                                             </div>
                                         </div>
                                     </div>
-                                    <DialogFooter>
-                                        <Button type="button" onClick={handleCreateProperty}>Guardar Propiedad</Button>
+                                    <DialogFooter className="mt-6 border-t border-slate-100 dark:border-slate-800 pt-6">
+                                        <Button variant="ghost" onClick={() => setIsPropDialogOpen(false)} className="rounded-xl font-bold text-slate-500 hover:text-slate-700 hover:bg-slate-100">Cancelar</Button>
+                                        <Button type="button" onClick={handleCreateProperty} className="bg-primary hover:bg-primary/90 text-white rounded-xl shadow-md font-bold px-8">Guardar Propiedad</Button>
                                     </DialogFooter>
                                 </DialogContent>
                             </Dialog>
                         </div>
 
-                        <div className="grid grid-cols-2 gap-4">
+                        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div className="space-y-2">
-                                <Label htmlFor="referencia">Referencia Interna</Label>
+                                <Label htmlFor="referencia" className="text-[10px] font-black uppercase tracking-widest text-slate-400">Referencia Interna</Label>
                                 <Input
                                     id="referencia"
                                     name="referencia"
@@ -306,15 +322,22 @@ export default function NuevaOperacionPage() {
                                     placeholder="REF-2024-..."
                                     value={manualRef}
                                     onChange={e => setManualRef(e.target.value)}
+                                    className="h-14 bg-slate-50 dark:bg-slate-800/50 border-none rounded-2xl focus-visible:ring-2 focus-visible:ring-primary/20 text-sm font-bold"
                                 />
                             </div>
                             <div className="space-y-2">
-                                <Label htmlFor="fecha_firma">Fecha de Firma</Label>
-                                <Input id="fecha_firma" name="fecha_firma" type="date" required />
+                                <Label htmlFor="fecha_firma" className="text-[10px] font-black uppercase tracking-widest text-slate-400">Fecha de Firma</Label>
+                                <Input
+                                    id="fecha_firma"
+                                    name="fecha_firma"
+                                    type="date"
+                                    required
+                                    className="h-14 bg-slate-50 dark:bg-slate-800/50 border-none rounded-2xl focus-visible:ring-2 focus-visible:ring-primary/20 text-sm font-bold uppercase"
+                                />
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="direccion">Dirección Inmueble</Label>
+                            <Label htmlFor="direccion" className="text-[10px] font-black uppercase tracking-widest text-slate-400">Dirección Inmueble</Label>
                             <Input
                                 id="direccion"
                                 name="direccion"
@@ -322,18 +345,24 @@ export default function NuevaOperacionPage() {
                                 value={manualAddress}
                                 onChange={e => setManualAddress(e.target.value)}
                                 placeholder="Calle Ejemplo 123..."
+                                className="h-14 bg-slate-50 dark:bg-slate-800/50 border-none rounded-2xl focus-visible:ring-2 focus-visible:ring-primary/20 text-sm font-bold"
                             />
                         </div>
-                    </CardContent>
-                </Card>
+                    </div>
+                </div>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle>Datos Económicos</CardTitle>
-                    </CardHeader>
-                    <CardContent className="grid grid-cols-2 gap-4">
+                {/* Economic Data Section */}
+                <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-6 border border-slate-100 dark:border-slate-800 shadow-xl space-y-6">
+                    <div>
+                        <h2 className="text-sm font-black text-primary dark:text-slate-100 flex items-center gap-2">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500"></span>
+                            Datos Económicos
+                        </h2>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-2">
-                            <Label htmlFor="precio_venta">Precio Venta (€)</Label>
+                            <Label htmlFor="precio_venta" className="text-[10px] font-black uppercase tracking-widest text-slate-400">Precio Venta (€)</Label>
                             <Input
                                 id="precio_venta"
                                 name="precio_venta"
@@ -343,10 +372,11 @@ export default function NuevaOperacionPage() {
                                 value={price}
                                 onChange={handlePriceChange}
                                 placeholder={formatCurrency(0)}
+                                className="h-14 bg-slate-50 dark:bg-slate-800/50 border-none rounded-2xl focus-visible:ring-2 focus-visible:ring-primary/20 text-lg font-black text-primary dark:text-slate-100 placeholder:text-slate-300"
                             />
                         </div>
                         <div className="space-y-2">
-                            <Label htmlFor="comision_total">Comisión Agencia (Neto) (€)</Label>
+                            <Label htmlFor="comision_total" className="text-[10px] font-black uppercase tracking-widest text-emerald-500 bg-emerald-500/10 px-2 py-1 rounded-md">Comisión Agencia (Neto) (€)</Label>
                             <Input
                                 id="comision_total"
                                 name="comision_total"
@@ -355,76 +385,85 @@ export default function NuevaOperacionPage() {
                                 required
                                 value={commission}
                                 onChange={e => setCommission(e.target.value)}
-                                className="font-bold border-green-200 bg-green-50"
+                                className="h-14 bg-emerald-50/50 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 rounded-2xl focus-visible:ring-2 focus-visible:ring-emerald-500/20 text-lg font-black text-emerald-700 dark:text-emerald-400"
                             />
                         </div>
-                    </CardContent>
-                </Card>
+                    </div>
+                </div>
 
-                <Card>
-                    <CardHeader>
-                        <CardTitle className="flex justify-between items-center">
-                            <span>Reparto de Comisiones</span>
-                            <Button type="button" size="sm" variant="outline" onClick={addParticipant}>
-                                <Plus className="h-4 w-4 mr-2" /> Añadir
-                            </Button>
-                        </CardTitle>
-                        <CardDescription>Asigna los agentes implicados y sus porcentajes sobre la comisión de agencia.</CardDescription>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
+                {/* Commission Split Section */}
+                <div className="bg-white dark:bg-slate-900 rounded-[2rem] p-6 border border-slate-100 dark:border-slate-800 shadow-xl space-y-6">
+                    <div className="flex justify-between items-center">
+                        <div>
+                            <h2 className="text-sm font-black text-primary dark:text-slate-100 flex items-center gap-2">
+                                <span className="w-2 h-2 rounded-full bg-accent-blue"></span>
+                                Reparto de Comisiones
+                            </h2>
+                            <p className="text-[10px] font-bold uppercase tracking-widest text-slate-400 mt-1">Asigna los agentes implicados y sus porcentajes de comisión.</p>
+                        </div>
+                        <Button type="button" size="sm" variant="ghost" className="h-10 px-4 bg-slate-50 dark:bg-slate-800/50 hover:bg-slate-100 text-slate-600 rounded-xl font-bold border border-slate-200" onClick={addParticipant}>
+                            <Plus className="h-4 w-4 mr-2" /> Añadir
+                        </Button>
+                    </div>
+
+                    <div className="space-y-4">
                         {participants.map((p, idx) => (
-                            <div key={idx} className="flex flex-col md:flex-row gap-4 items-end border p-4 rounded-lg bg-muted/20">
+                            <div key={idx} className="flex flex-col md:flex-row gap-4 items-center border border-slate-100 dark:border-slate-800 p-4 rounded-2xl bg-slate-50/50 dark:bg-slate-800/20">
                                 <div className="w-full md:flex-1 space-y-2">
-                                    <Label>Agente</Label>
+                                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Agente</Label>
                                     <Select onValueChange={(val) => updateParticipant(idx, 'agente_id', val)} required>
-                                        <SelectTrigger>
+                                        <SelectTrigger className="h-14 bg-white dark:bg-slate-900 border-none rounded-xl focus:ring-2 focus:ring-primary/20 text-sm font-bold shadow-sm">
                                             <SelectValue placeholder="Seleccionar..." />
                                         </SelectTrigger>
-                                        <SelectContent>
+                                        <SelectContent className="rounded-xl border-slate-100 shadow-xl">
                                             {agents.map(a => (
-                                                <SelectItem key={a.id} value={a.id}>{a.nombre}</SelectItem>
+                                                <SelectItem key={a.id} value={a.id} className="font-medium">{a.nombre}</SelectItem>
                                             ))}
                                         </SelectContent>
                                     </Select>
                                 </div>
-                                <div className="w-full md:w-40 space-y-2">
-                                    <Label>Rol</Label>
+                                <div className="w-full md:w-48 space-y-2">
+                                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">Rol</Label>
                                     <Select
                                         value={p.rol_en_venta}
                                         onValueChange={(val) => updateParticipant(idx, 'rol_en_venta', val)}
                                     >
-                                        <SelectTrigger>
+                                        <SelectTrigger className="h-14 bg-white dark:bg-slate-900 border-none rounded-xl focus:ring-2 focus:ring-primary/20 text-sm font-bold shadow-sm">
                                             <SelectValue />
                                         </SelectTrigger>
-                                        <SelectContent>
-                                            <SelectItem value="CAPTADOR">Captador</SelectItem>
-                                            <SelectItem value="VENDEDOR">Vendedor</SelectItem>
-                                            <SelectItem value="COORDINADOR">Coordinador</SelectItem>
+                                        <SelectContent className="rounded-xl border-slate-100 shadow-xl">
+                                            <SelectItem value="CAPTADOR" className="font-medium">Captador</SelectItem>
+                                            <SelectItem value="VENDEDOR" className="font-medium">Vendedor</SelectItem>
+                                            <SelectItem value="COORDINADOR" className="font-medium">Coordinador</SelectItem>
                                         </SelectContent>
                                     </Select>
                                 </div>
-                                <div className="w-full md:w-24 space-y-2">
-                                    <Label>% Reparto</Label>
-                                    <Input
-                                        type="number"
-                                        value={p.porcentaje_reparto}
-                                        onChange={(e) => updateParticipant(idx, 'porcentaje_reparto', parseFloat(e.target.value))}
-                                        required
-                                    />
+                                <div className="w-full md:w-32 space-y-2">
+                                    <Label className="text-[10px] font-black uppercase tracking-widest text-slate-400">% Reparto</Label>
+                                    <div className="relative">
+                                        <Input
+                                            type="number"
+                                            value={p.porcentaje_reparto}
+                                            onChange={(e) => updateParticipant(idx, 'porcentaje_reparto', parseFloat(e.target.value))}
+                                            required
+                                            className="h-14 bg-white dark:bg-slate-900 border-none rounded-xl focus-visible:ring-2 focus-visible:ring-primary/20 text-sm font-bold shadow-sm pr-8"
+                                        />
+                                        <span className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
+                                    </div>
                                 </div>
-                                <Button type="button" variant="ghost" size="icon" className="mb-0.5 text-destructive self-end" onClick={() => removeParticipant(idx)}>
-                                    <Trash2 className="h-4 w-4" />
+                                <Button type="button" variant="ghost" size="icon" className="h-14 w-14 rounded-xl text-red-500 hover:text-red-600 hover:bg-red-50 md:mt-6 shrink-0" onClick={() => removeParticipant(idx)}>
+                                    <Trash2 className="h-5 w-5" />
                                 </Button>
                             </div>
                         ))}
-                    </CardContent>
-                </Card>
+                    </div>
+                </div>
 
-                <div className="flex justify-end gap-4">
-                    <Button type="button" variant="outline" onClick={() => router.back()}>
+                <div className="flex flex-col-reverse md:flex-row justify-end gap-4 pt-6 border-t border-slate-200 dark:border-slate-800">
+                    <Button type="button" variant="ghost" className="h-14 px-8 rounded-xl font-bold text-slate-500 hover:bg-slate-100" onClick={() => router.back()}>
                         Cancelar
                     </Button>
-                    <Button type="submit" disabled={loading}>
+                    <Button type="submit" disabled={loading} className="h-14 px-8 rounded-xl font-bold bg-primary hover:bg-primary/90 text-white shadow-md">
                         {loading ? "Guardando..." : "Crear Operación"}
                     </Button>
                 </div>
