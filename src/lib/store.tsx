@@ -4,6 +4,8 @@ import React, { createContext, useContext, useEffect, useState } from "react"
 import { Agent, Operation } from "@/lib/types"
 import { MOCK_AGENTS, MOCK_OPERATIONS } from "@/lib/mock-data"
 
+import { createClient } from "@/lib/supabase/client"
+
 interface AppState {
     agents: Agent[];
     operations: Operation[];
@@ -11,52 +13,59 @@ interface AppState {
     updateAgent: (agent: Agent) => void;
     addOperation: (operation: Operation) => void;
     updateOperation: (operation: Operation) => void;
+    refreshData: () => Promise<void>;
 }
 
 const AppContext = createContext<AppState | undefined>(undefined)
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
-    const [agents, setAgents] = useState<Agent[]>(MOCK_AGENTS)
-    const [operations, setOperations] = useState<Operation[]>(MOCK_OPERATIONS)
+    const [agents, setAgents] = useState<Agent[]>([])
+    const [operations, setOperations] = useState<Operation[]>([])
     const [isLoaded, setIsLoaded] = useState(false)
+    const supabase = createClient()
 
-    // Load from localStorage on mount
+    const refreshData = async () => {
+        try {
+            // Fetch Agents
+            const { data: agentsData, error: agentsError } = await supabase
+                .from('agents')
+                .select('*')
+                .order('created_at', { ascending: true })
+
+            if (agentsError) throw agentsError
+            if (agentsData) setAgents(agentsData as Agent[])
+
+            // Fetch Operations with Participants
+            const { data: opsData, error: opsError } = await supabase
+                .from('operations')
+                .select(`
+                    *,
+                    participantes:operation_participants (*)
+                `)
+                .order('created_at', { ascending: false })
+
+            if (opsError) throw opsError
+            if (opsData) setOperations(opsData as unknown as Operation[])
+
+        } catch (error) {
+            console.error("Error fetching data from Supabase:", error)
+        } finally {
+            setIsLoaded(true)
+        }
+    }
+
+    // Load from Supabase on mount
     useEffect(() => {
-        const storedAgents = localStorage.getItem("app_agents")
-        const storedOperations = localStorage.getItem("app_operations")
-
-        if (storedAgents) setAgents(JSON.parse(storedAgents))
-        if (storedOperations) setOperations(JSON.parse(storedOperations))
-
-        setIsLoaded(true)
+        refreshData()
     }, [])
 
-    // Persist to localStorage whenever state changes
-    useEffect(() => {
-        if (isLoaded) {
-            localStorage.setItem("app_agents", JSON.stringify(agents))
-            localStorage.setItem("app_operations", JSON.stringify(operations))
-        }
-    }, [agents, operations, isLoaded])
-
-    const addAgent = (agent: Agent) => {
-        setAgents((prev) => [...prev, agent])
-    }
-
-    const updateAgent = (updatedAgent: Agent) => {
-        setAgents((prev) => prev.map((a) => (a.id === updatedAgent.id ? updatedAgent : a)))
-    }
-
-    const addOperation = (operation: Operation) => {
-        setOperations((prev) => [...prev, operation])
-    }
-
-    const updateOperation = (updatedOperation: Operation) => {
-        setOperations((prev) => prev.map((o) => (o.id === updatedOperation.id ? updatedOperation : o)))
-    }
+    const addAgent = (agent: Agent) => setAgents((prev) => [...prev, agent])
+    const updateAgent = (updatedAgent: Agent) => setAgents((prev) => prev.map((a) => (a.id === updatedAgent.id ? updatedAgent : a)))
+    const addOperation = (operation: Operation) => setOperations((prev) => [...prev, operation])
+    const updateOperation = (updatedOperation: Operation) => setOperations((prev) => prev.map((o) => (o.id === updatedOperation.id ? updatedOperation : o)))
 
     return (
-        <AppContext.Provider value={{ agents, operations, addAgent, updateAgent, addOperation, updateOperation }}>
+        <AppContext.Provider value={{ agents, operations, addAgent, updateAgent, addOperation, updateOperation, refreshData }}>
             {children}
         </AppContext.Provider>
     )

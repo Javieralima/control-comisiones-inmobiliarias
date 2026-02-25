@@ -52,12 +52,6 @@
     /* Exact height min from Stitch */
   }
 
-  .dark body {
-    background-color: var(--color-background-dark);
-    color: #f1f5f9;
-    /* slate-100 */
-  }
-
   h1,
   h2,
   h3,
@@ -118,4 +112,15 @@
 .no-scrollbar {
   -ms-overflow-style: none;
   scrollbar-width: none;
+  /* stylelint-disable-line */
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* iOS Safe Area Padding for mobile header */
+.mobile-safe-header {
+  padding-top: max(env(safe-area-inset-top), 0.5rem);
+  height: calc(4rem + env(safe-area-inset-top, 0px));
 }

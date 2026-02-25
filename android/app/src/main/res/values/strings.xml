@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Echo Inmo</string>
+    <string name="title_activity_main">Echo Inmo</string>
+    <string name="package_name">com.javier.echoinmo</string>
+    <string name="custom_url_scheme">com.javier.echoinmo</string>
+</resources>
